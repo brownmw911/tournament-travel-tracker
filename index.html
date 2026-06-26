@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Tournament Travel Tracker</title>
+    <link rel="stylesheet" href="src/styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar">
+        <div class="brand">
+          <div class="brand-mark">TT</div>
+          <div>
+            <h1>Team Travel</h1>
+            <p>Tournament reservations</p>
+          </div>
+        </div>
+
+        <nav class="nav-tabs" aria-label="Views">
+          <button class="tab is-active" data-view="dashboard" type="button">Dashboard</button>
+          <button class="tab" data-view="tournaments" type="button">Tournaments</button>
+          <button class="tab" data-view="reservations" type="button">Reservations</button>
+        </nav>
+
+        <section class="sidebar-panel">
+          <label for="tournamentFilter">Tournament</label>
+          <select id="tournamentFilter"></select>
+        </section>
+
+        <section class="sidebar-panel">
+          <label for="typeFilter">Reservation type</label>
+          <select id="typeFilter"></select>
+        </section>
+
+        <section class="sidebar-panel">
+          <label for="searchInput">Search</label>
+          <input id="searchInput" type="search" placeholder="Hotel, city, confirmation" />
+        </section>
+      </aside>
+
+      <main class="main">
+        <header class="topbar">
+          <div>
+            <p class="eyebrow">Youth sports travel</p>
+            <h2 id="viewTitle">Dashboard</h2>
+          </div>
+          <div class="actions">
+            <input id="importFile" class="file-input" type="file" accept=".json,.csv" />
+            <button id="importButton" class="ghost-button" type="button">Import</button>
+            <button id="exportCsvButton" class="ghost-button" type="button">CSV</button>
+            <button id="exportJsonButton" class="ghost-button" type="button">JSON</button>
+            <button id="exportPackageButton" class="ghost-button" type="button">Package</button>
+            <button id="resetButton" class="ghost-button danger" type="button">Reset</button>
+            <button id="addTournamentButton" class="ghost-button" type="button">New Tournament</button>
+            <button id="addReservationButton" class="primary-button" type="button">New Reservation</button>
+          </div>
+        </header>
+
+        <section id="dashboardView" class="view is-active" aria-label="Dashboard">
+          <div class="metric-grid">
+            <article class="metric">
+              <span>Upcoming tournaments</span>
+              <strong id="upcomingCount">0</strong>
+            </article>
+            <article class="metric">
+              <span>Booked reservations</span>
+              <strong id="bookedCount">0</strong>
+            </article>
+            <article class="metric">
+              <span>Missing essentials</span>
+              <strong id="missingCount">0</strong>
+            </article>
+            <article class="metric">
+              <span>Total estimated cost</span>
+              <strong id="totalCost">$0.00</strong>
+            </article>
+          </div>
+
+          <section class="panel">
+            <div class="panel-heading">
+              <h3>Travel readiness</h3>
+            </div>
+            <div id="readinessList" class="readiness-list"></div>
+          </section>
+        </section>
+
+        <section id="tournamentsView" class="view" aria-label="Tournaments">
+          <div id="tournamentCards" class="tournament-grid"></div>
+        </section>
+
+        <section id="reservationsView" class="view" aria-label="Reservations">
+          <div class="table-shell">
+            <table>
+              <thead>
+                <tr>
+                  <th>Tournament</th>
+                  <th>Type</th>
+                  <th>Provider</th>
+                  <th>Dates</th>
+                  <th>Confirmation</th>
+                  <th>Status</th>
+                  <th>Receipt</th>
+                  <th class="amount">Cost</th>
+                  <th class="row-actions">Edit</th>
+                </tr>
+              </thead>
+              <tbody id="reservationRows"></tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <dialog id="tournamentDialog">
+      <form id="tournamentForm" method="dialog">
+        <div class="dialog-heading">
+          <h3 id="tournamentDialogTitle">New Tournament</h3>
+          <button id="closeTournamentDialogButton" class="icon-button" type="button" aria-label="Close">x</button>
+        </div>
+        <input id="tournamentId" type="hidden" />
+        <div class="form-grid">
+          <label>Name <input id="tournamentNameInput" required /></label>
+          <label>Sport / team <input id="teamInput" placeholder="12U Baseball" /></label>
+          <label>Location <input id="locationInput" required /></label>
+          <label>Venue <input id="venueInput" /></label>
+          <label>Start date <input id="startDateInput" type="date" required /></label>
+          <label>End date <input id="endDateInput" type="date" required /></label>
+          <label class="span-2">Notes <textarea id="tournamentNotesInput" rows="3"></textarea></label>
+        </div>
+        <div class="dialog-actions">
+          <button id="deleteTournamentButton" class="ghost-button danger" type="button">Delete</button>
+          <span></span>
+          <button class="ghost-button" type="button" id="cancelTournamentDialogButton">Cancel</button>
+          <button class="primary-button" type="submit">Save</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="reservationDialog">
+      <form id="reservationForm" method="dialog">
+        <div class="dialog-heading">
+          <h3 id="reservationDialogTitle">New Reservation</h3>
+          <button id="closeReservationDialogButton" class="icon-button" type="button" aria-label="Close">x</button>
+        </div>
+        <input id="reservationId" type="hidden" />
+        <div class="form-grid">
+          <label>Tournament <select id="reservationTournamentInput" required></select></label>
+          <label>Type
+            <select id="reservationTypeInput" required>
+              <option>Hotel</option>
+              <option>Car rental</option>
+              <option>Flight</option>
+              <option>Team meal</option>
+              <option>Other</option>
+            </select>
+          </label>
+          <label>Provider <input id="providerInput" /></label>
+          <label>Confirmation <input id="confirmationInput" /></label>
+          <label>Start date <input id="reservationStartInput" type="date" /></label>
+          <label>End date <input id="reservationEndInput" type="date" /></label>
+          <label>Status
+            <select id="statusInput">
+              <option>Booked</option>
+              <option>Needed</option>
+              <option>Pending</option>
+              <option>Cancelled</option>
+            </select>
+          </label>
+          <label>Cost <input id="costInput" type="number" min="0" step="0.01" /></label>
+          <label class="span-2">Details <textarea id="detailsInput" rows="3" placeholder="Address, check-in time, pickup location, policy notes"></textarea></label>
+        </div>
+        <section class="receipt-box">
+          <div>
+            <strong>Receipt</strong>
+            <p id="receiptStatus">No receipt attached</p>
+            <p id="extractionStatus" class="extraction-status"></p>
+          </div>
+          <div class="receipt-actions">
+            <input id="receiptInput" class="file-input" type="file" accept=".pdf,application/pdf,.txt,.eml,text/plain,image/*" />
+            <button id="attachReceiptButton" class="ghost-button" type="button">Attach</button>
+            <button id="viewReceiptButton" class="ghost-button" type="button">View</button>
+            <button id="removeReceiptButton" class="ghost-button danger" type="button">Remove</button>
+          </div>
+        </section>
+        <div class="dialog-actions">
+          <button id="deleteReservationButton" class="ghost-button danger" type="button">Delete</button>
+          <span></span>
+          <button class="ghost-button" type="button" id="cancelReservationDialogButton">Cancel</button>
+          <button class="primary-button" type="submit">Save</button>
+        </div>
+      </form>
+    </dialog>
+
+    <script src="data/expenses.js"></script>
+    <script src="src/app.js"></script>
+  </body>
+</html>
